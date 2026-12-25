@@ -259,6 +259,11 @@ export const Move = z.object({
   shot: filename.optional(), // 示意截图：library/references/<id>/shots/<shot>
   scene: z.string().max(200).optional(), // 适用场景：一句话写什么时候用
   styleId: filename.optional(), // 属于哪个风格
+  // 这个手法配的音效：什么音效、对着哪个动作响、听起来什么样
+  sfx: z
+    .array(z.object({ name: z.string().max(40), when: z.string().max(200).optional(), desc: z.string().max(300).optional() }))
+    .max(12)
+    .optional(),
   status: z.enum(["pending", "approved"]).optional(), // 待审核 / 已入库（旧数据没写 = 已入库）
 });
 const interval = z.object({

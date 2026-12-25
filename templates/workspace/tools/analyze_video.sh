@@ -1,6 +1,6 @@
 #!/bin/zsh
 # 视频分析脚本：本地 ffmpeg + faster-whisper，不联网。
-# 用法：tools/analyze_video.sh <视频> <输出目录>
+# 用法：tools/analyze_video.sh <视频> <输出目录> [sound]
 #
 # 输出（AI 先看这些，再决定截哪几帧）：
 #   info.txt        时长、分辨率、帧率
@@ -9,13 +9,16 @@
 #   transcript.txt  语音转文字，每句带时间（[分:秒] 文字），用来判断结构（开场、步骤、结论）
 #   colors.txt      全片主色（#RRGGBB，按出现多少排序）
 #   palette.png     主色色板
+# 最后加 sound（用户要拆背景音乐和音效时）多输出：
+#   audio.m4a       带音乐和音效的原声，给 AI 听
+#   spec_XX.png     声谱图，每张 20 秒（第 1 张 0–20 秒，第 2 张 20–40 秒…），突然比人声高出一截的亮块多半是音效
 # 需要高清截图时：ffmpeg -ss <秒> -i <视频> -frames:v 1 -vf "scale='min(1280,iw)':-2" -q:v 4 <文件.jpg>
 
 set -e
 setopt NULL_GLOB
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
-IN="$1"; OUT="$2"
-[ -f "$IN" ] && [ -n "$OUT" ] || { echo "用法：analyze_video.sh <视频> <输出目录>"; exit 1; }
+IN="$1"; OUT="$2"; SOUND="$3"
+[ -f "$IN" ] && [ -n "$OUT" ] || { echo "用法：analyze_video.sh <视频> <输出目录> [sound]"; exit 1; }
 mkdir -p "$OUT"
 FONT=/System/Library/Fonts/Helvetica.ttc
 PY="${WORKBENCH_ASR_PYTHON:-$HOME/.local/share/jianji-asr/bin/python}"  # 装了 faster-whisper 的 Python，没有就跳过语音转文字
@@ -67,5 +70,25 @@ PYEOF
   echo "语音转文字：$(wc -l < "$OUT/transcript.txt" | tr -d ' ') 句"
 else
   echo "没有音轨，跳过语音转文字"
+fi
+
+# 6. 声音（只在要拆背景音乐和音效时）
+if [ "$SOUND" = sound ] && ! ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 "$IN" | grep -q .; then
+  echo "⚠️ 这个文件没有声音，拆不了背景音乐和音效，请用户给带声音的录屏"
+elif [ "$SOUND" = sound ]; then
+  rm -f "$OUT"/spec_*.png
+  ffmpeg -v error -nostdin -y -i "$IN" -map 0:a:0 -vn -c:a aac -b:a 160k "$OUT/audio.m4a"
+  VOL=$(ffmpeg -v info -nostdin -i "$OUT/audio.m4a" -af volumedetect -f null - 2>&1 | grep -o 'max_volume: [-0-9.]*' | cut -d' ' -f2)
+  DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT/audio.m4a" | cut -d. -f1)
+  N=1; S=0
+  while [ $S -lt $DUR ]; do
+    # 不足 20 秒的结尾补静音，保证每张图的时间刻度一样
+    ffmpeg -v error -nostdin -y -ss $S -t 20 -i "$OUT/audio.m4a" \
+      -lavfi "aformat=channel_layouts=mono,apad=whole_dur=20,showspectrumpic=s=1200x360:scale=log:legend=1" \
+      -frames:v 1 "$OUT/spec_$(printf %02d $N).png"
+    N=$((N + 1)); S=$((S + 20))
+  done
+  echo "声音：audio.m4a，声谱图 $((N - 1)) 张"
+  [ "${VOL%.*}" -le -60 ] && echo "⚠️ 音轨几乎是静音的，拆不了声音，请用户给带声音的录屏"
 fi
 echo "完成：$OUT"

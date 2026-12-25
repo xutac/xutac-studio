@@ -315,3 +315,23 @@ test("选素材文件夹：子文件夹里的口播和字幕也能找到，只�
   fs.chmodSync(path.join(top, "录屏"), 0o755);
   fs.rmSync(top, { recursive: true });
 });
+
+test("手法的音效能读出来、进 index.json；没写音效的老数据照常", async () => {
+  const { catalog, writeIndex } = await import("../server/catalog");
+  const move = (id: string, extra: object) => ({ id, kind: "动效", at: "00:08", name: id, desc: "说明", how: "做法", ...extra });
+  const sfx = [{ name: "嗖声", when: "卡片滑入时", desc: "很短" }];
+  write("library/references/r1/meta.json", { id: "r1", platform: "其他", title: "参考", media: [], status: "done", createdAt: "2026-12-25T00:00:00Z" });
+  write("library/references/r1/analysis.json", {
+    analyzedDurationSec: 10,
+    ratio: { aroll: 0, broll: 0, motion: 1 },
+    segments: [],
+    beats: [],
+    moves: [move("m1", { sfx }), move("m2", {})],
+  });
+  const c = catalog();
+  assert.deepEqual(c.warnings, []);
+  writeIndex(c);
+  const moves = read("library/index.json").moves as { id: string; sfx?: unknown }[];
+  assert.deepEqual(moves.find((m) => m.id === "m1")?.sfx, sfx);
+  assert.equal(moves.find((m) => m.id === "m2")?.sfx, undefined);
+});

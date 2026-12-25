@@ -500,6 +500,16 @@ function MoveCard({ x, data, pick }: { x: MoveItem; data: Snapshot; pick?: Pick 
       </div>
       <h2>{m.name}</h2>
       <p>{m.desc}</p>
+      {!!m.sfx?.length && (
+        <ul className="moveSfx" aria-label="音效">
+          {m.sfx.map((s, i) => (
+            <li key={i} title={s.desc}>
+              <b>♪ {s.name}</b>
+              {s.when && " " + s.when}
+            </li>
+          ))}
+        </ul>
+      )}
       <SceneEdit key={m.scene} x={x} />
       <small>
         {style ? "风格「" + style.name + "」 · " : "还没归到风格 · "}来自「{r.title}」

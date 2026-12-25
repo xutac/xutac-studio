@@ -1338,3 +1338,17 @@ button.dangerText {
 .deleteDialog .actions .left {
   margin-right: auto;
 }
+
+/* 手法配的音效 */
+.moveSfx {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.moveSfx b {
+  color: var(--green);
+  font-weight: 600;
+}

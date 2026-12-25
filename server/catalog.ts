@@ -206,6 +206,7 @@ export function writeIndex(c: ReturnType<typeof catalog>) {
           styleId: m.styleId,
           desc: m.desc,
           how: m.how,
+          sfx: m.sfx,
           shot: m.shot ? refRoot(r.id) + "/shots/" + m.shot : undefined,
         })),
     ),
