@@ -431,7 +431,7 @@ export const stageGroups = [
   {
     name: "交付",
     idx: [6],
-    tip: "高清成片 · 横封面 · 竖封面",
+    tip: "高清成片，封面按你的要求",
     roles: ["deliver"],
   },
 ] as const;

@@ -491,8 +491,8 @@ function Current({ data, p, handoff }: { data: Snapshot; p: ProjectDoc; handoff?
     "你看样片、确认 → AI 做制作和声音",
     "制作和声音做完 → 出 720p 整片预览 → 叫 " + qaBy + " 质检",
     "声音做完 → 出 720p 整片预览 → 叫 " + qaBy + " 质检",
-    "你看质检报告、确认 → 出高清成片和封面",
-    "出高清成片和横竖封面 → 发布后在「发布」页加发布记录",
+    "你看质检报告、确认 → 出高清成片，封面按你的要求",
+    "出高清成片，封面按你的要求 → 发布后在「发布」页加发布记录",
   ];
   const pip = data.presets.find((x) => x.id === p.sources.pip) || data.presets.find((x) => x.kind === "人像小窗" && x.isDefault);
   return (

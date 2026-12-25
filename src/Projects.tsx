@@ -266,7 +266,7 @@ function Board({ p, data }: { p: ProjectDoc; data: Snapshot }) {
           ]
             .filter(Boolean)
             .join(" · ")
-        : "老项目：原片在口播区",
+        : "原片在口播区",
       "",
       "var(--blue)",
     ],
@@ -939,8 +939,8 @@ function Roughcut({
       {status === "done" && !rough?.video && <p>粗剪已确认，口播已定稿。</p>}
       {status !== "done" && phase === "none" && (
         <p>
-          还没有删减清单。点右上角「交给 AI 执行环节 1」，AI 会按口播的 SRT
-          先列出要删的口误、重复、气口，你确认后再剪。
+          还没有删减清单。在数据目录里打开 AI，跟它说「处理任务」，它会按口播的
+          SRT 先列出要删的口误、重复、气口，你确认后再剪。
         </p>
       )}
       {status !== "done" && phase === "cutting" && <p>删减清单已确认，等 AI 按清单剪出粗剪成片。</p>}
@@ -1024,7 +1024,7 @@ function Roughcut({
                 note,
               });
               clearNote();
-              setMessage("已确认，已建好剪辑任务，发给 AI 处理即可");
+              setMessage("已确认，跟 AI 说「处理任务」，它就按清单剪");
             })
           }
         >
@@ -1056,7 +1056,7 @@ function Roughcut({
                   });
                   setMessage(
                     r.finished
-                      ? "已导入最终 SRT · " + r.count + " 条。粗剪完成，已进入环节 2，跟 AI 说「处理任务」就行"
+                      ? "已导入最终 SRT · " + r.count + " 条。粗剪完成，已进入精剪，跟 AI 说「处理任务」就行"
                       : "已导入最终 SRT · " + r.count + " 条",
                   );
                 });
@@ -1168,7 +1168,7 @@ function Cleanup({ p, base, hasFinal }: { p: ProjectDoc; base: string; hasFinal:
           ) : (
             <p>没有要删的过程文件。</p>
           )}
-          <small>删除的文件会移到 Mac 的废纸篓，还能「放回原处」。会保留：交付里的成片和横竖封面、项目记录、音乐库和灵感参考，以及你自己文件夹里的原始文件。删完后空的 01–06 文件夹也会一起去掉。</small>
+          <small>删除的文件会移到 Mac 的废纸篓，还能「放回原处」。会保留：交付里的成片和封面、项目记录、音乐库和灵感参考，以及你自己文件夹里的原始文件。删完后空的 01–06 文件夹也会一起去掉。</small>
           <div className="actions">
             {sure ? (
               <>

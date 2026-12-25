@@ -430,7 +430,7 @@ export function Deliveries({ data }: { data: Snapshot }) {
               <p>
                 {all.length
                   ? "调整关键词或筛选。"
-                  : "项目做到环节 7、07-deliver 里有成片后会自动出现在这里；以前做好的视频可以点「导入以前的视频」。"}
+                  : "项目交付、出了成片后会自动出现在这里；以前做好的视频可以点「导入以前的视频」。"}
               </p>
             </div>
           )}
@@ -450,8 +450,11 @@ function DeliveryInspector({ d, data }: { d: DeliveryDoc; data: Snapshot }) {
   const [deleting, setDeleting] = useState(false);
   const { message, setMessage, busy, act } = useAction();
   const [title, setTitle] = useState(d.title),
-    // 默认抖音、小红书都勾上，哪个没发就取消
-    [picked, setPicked] = useState<string[]>(["抖音", "小红书"]),
+    // 默认勾上一次发布用的平台；第一次用时都不勾
+    [picked, setPicked] = useState<string[]>(() => {
+      const last = data.deliveries.flatMap((x) => x.publishes).sort((a, b) => b.date.localeCompare(a.date))[0]?.date;
+      return platforms.filter((p) => data.deliveries.some((x) => x.publishes.some((y) => y.date === last && y.platform === p)));
+    }),
     [pubDate, setPubDate] = useState(today());
   const base = "/deliveries/" + d.source + "/" + enc(d.id);
   const save = (patch: Record<string, unknown>, done: string) =>
@@ -611,7 +614,16 @@ function Lines({ text }: { text: string }) {
     </>
   );
 }
-function FlowView({ text }: { text: string }) {
+// 流程里写着「AI」的步骤，换成设定里指定的名字；没指定的还是「AI」
+function flowWho(who: string | undefined, name: string, roles: Snapshot["setup"]["roles"]) {
+  if (who !== "AI") return who;
+  if (name.includes("粗剪")) return roles.roughcut || who;
+  if (name.includes("精剪")) return (roles.finecut || who) + (roles.qa ? "，质检 " + roles.qa : "");
+  if (name.includes("质检")) return roles.qa || who;
+  if (name.includes("交付")) return roles.deliver || who;
+  return who;
+}
+function FlowView({ text, roles }: { text: string; roles: Snapshot["setup"]["roles"] }) {
   const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
   const title = lines.find((l) => l.startsWith("# "))?.slice(2) || "";
   const hint = /（(.+)）\s*$/.exec(title)?.[1];
@@ -620,7 +632,8 @@ function FlowView({ text }: { text: string }) {
     if (!m) return [];
     // 「5. 粗剪（建议：某个 AI）：…」→ 名称 + 建议标签
     const who = /[（(]([^）)]+)[）)]\s*$/.exec(m[2]);
-    return [{ n: m[1], name: who ? m[2].slice(0, who.index).trim() : m[2], who: who?.[1], desc: m[3] }];
+    const name = who ? m[2].slice(0, who.index).trim() : m[2];
+    return [{ n: m[1], name, who: flowWho(who?.[1], name, roles), desc: m[3] }];
   });
   const rest = lines.filter(
     (l) => !l.startsWith("# ") && !/^\d+[.、]/.test(l),
@@ -770,7 +783,7 @@ export function Guides({ data }: { data: Snapshot }) {
       ) : !text.trim() ? (
         <p className="muted">还没有内容，点「编辑」写进去。</p>
       ) : tab === "flow" ? (
-        <FlowView text={text} />
+        <FlowView text={text} roles={data.setup.roles} />
       ) : (
         <PromptView text={text} />
       )}

@@ -109,8 +109,10 @@ export function Projects({
               ? taskLabels[task.type] +
                 " · " +
                 stageNames[(task.target.stage || 1) - 1]
-              : task.result?.summary || taskLabels[task.type]
-            : "还没交给 AI"}{" "}
+              : task.status === "pending"
+                ? "等 AI 来做「" + stageNames[(task.target.stage || 1) - 1] + "」，跟 AI 说「处理任务」"
+                : task.result?.summary || taskLabels[task.type]
+            : "还没有任务"}{" "}
           <code>{task?.claimedBy || task?.assignee}</code>
           <small>{ago(time)}</small>
         </div>
@@ -175,7 +177,7 @@ export function Projects({
         <div className="legend">
           {[
             ["已完成", "var(--green)"],
-            ["AI 正在做", "var(--text)"],
+            ["进行中", "var(--text)"],
             ["等你确认", "#ffca40"],
             ["未开始", "var(--border2)"],
           ].map(([text, color]) => (

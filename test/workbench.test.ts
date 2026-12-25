@@ -14,6 +14,7 @@ const storage = await import("../server/storage");
 assert.equal(storage.root, ws, "测试没有指向临时目录，停止");
 const { loadStats, pruneStats, statsRoutes } = await import("../server/stats");
 const { extrasRoutes, readSetup } = await import("../server/extras");
+const { scanFolder } = await import("../server/workflow");
 
 const file = (...p: string[]) => path.join(ws, ...p);
 const write = (rel: string, v: unknown) => {
@@ -280,4 +281,37 @@ test("分工设定：没有文件是空的，写了能读到，格式不对给�
   assert.equal(readSetup(warnings).done, false);
   assert.equal(warnings.length, 1);
   fs.rmSync(file("guides/设定.json"));
+});
+
+test("选素材文件夹：子文件夹里的口播和字幕也能找到，只有录屏时不乱猜原片", () => {
+  const top = file(".cache/素材");
+  const put = (rel: string, size = 1) => {
+    fs.mkdirSync(path.dirname(path.join(top, rel)), { recursive: true });
+    fs.writeFileSync(path.join(top, rel), "x".repeat(size));
+  };
+  put("录屏/步骤一.mp4", 50);
+  put("录屏/步骤一.srt");
+  let r = scanFolder(top);
+  assert.deepEqual([r.videos, r.original], [["录屏/步骤一.mp4"], undefined]);
+  put("02-真人口播/正片.mov");
+  put("02-真人口播/字幕.srt");
+  put("01-脚本/稿子.md");
+  r = scanFolder(top);
+  assert.deepEqual([r.original, r.firstSrt, r.script], ["02-真人口播/正片.mov", "02-真人口播/字幕.srt", "01-脚本"]);
+  put("成片.mp4", 10);
+  put("开场口播.mov", 5);
+  put("开场口播.srt");
+  r = scanFolder(top);
+  assert.deepEqual([r.videos[0], r.original, r.firstSrt], ["成片.mp4", "开场口播.mov", "开场口播.srt"]);
+  put("结尾口播.mov", 9);
+  put("结尾口播.srt");
+  r = scanFolder(top);
+  assert.deepEqual([r.original, r.firstSrt], ["开场口播.mov", "开场口播.srt"]);
+  assert.throws(() => scanFolder(path.join(top, "没有")), /找不到这个文件夹：.*没有/);
+  assert.throws(() => scanFolder(path.join(top, "成片.mp4")), /这不是文件夹/);
+  fs.chmodSync(path.join(top, "录屏"), 0);
+  assert.throws(() => scanFolder(path.join(top, "录屏")), /Mac 不允许工作台读取/);
+  assert.equal(scanFolder(top).original, "开场口播.mov");
+  fs.chmodSync(path.join(top, "录屏"), 0o755);
+  fs.rmSync(top, { recursive: true });
 });

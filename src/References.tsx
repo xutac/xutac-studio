@@ -141,7 +141,7 @@ function Collect({ data }: { data: Snapshot }) {
       <div className="collectRow">
         <b>分析视频</b>
         <span className="muted grow">
-          选你录的爆款视频或截图（可多选，也可以拖进来），一个文件一条，AI 用本地 ffmpeg 分析
+          选你想参考的视频或截图（可多选，也可以拖进来），一个文件一条，AI 用本地 ffmpeg 分析
         </span>
         <button className="primary" disabled={busy} onClick={() => input.current?.click()}>
           选择文件
@@ -330,7 +330,7 @@ function Review({ data, lib }: { data: Snapshot; lib: ReturnType<typeof useLibra
             </p>
             {dropN > 0 && (
               <small className="muted">
-                删除的会移到工作台回收站（侧边栏底部可以清空）。
+                删除的会移到工作台回收站（点右上角「回收站」可以放回或清空）。
               </small>
             )}
             <div className="actions">

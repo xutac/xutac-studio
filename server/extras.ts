@@ -111,7 +111,7 @@ export function cleanupPlan(slug: string) {
     for (const e of fs.readdirSync(safe(rel), { withFileTypes: true })) {
       if (e.isSymbolicLink() || e.name === ".DS_Store") continue;
       const child = rel + "/" + e.name;
-      items.push({ path: child, size: sizeOf(safe(child)), kind: "环节 " + (i + 1) + " " + stageLabels[i] });
+      items.push({ path: child, size: sizeOf(safe(child)), kind: stageLabels[i] });
     }
   });
   // 这期的交接记录（AI 之间的过程备注），交付后一起删

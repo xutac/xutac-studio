@@ -162,6 +162,7 @@ export function NewProject({
               选择文件夹…
             </button>
           </div>
+          <small className="muted">选整个文件夹，不用点进去挑文件。里面要有口播视频，最好也有字幕（SRT）。</small>
         </label>
         {scan && (
           <div className="scanResult">
@@ -170,6 +171,7 @@ export function NewProject({
               {scan.dirs.length} 个子文件夹。识别错了可以在下面改。
             </small>
             {select("原片", original, setOriginal, scan.videos, "请选择")}
+            <small className="muted">口播分成几段录的，先用剪辑软件按顺序拼成一个视频，再放进文件夹。</small>
             {select("第一版 SRT", firstSrt, setFirstSrt, scan.srts, "还没有")}
             {select("脚本", script, setScript, scan.scripts, "没有")}
             {scan.dirs.filter((d) => d !== script).length > 0 && (

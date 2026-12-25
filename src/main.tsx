@@ -295,7 +295,7 @@ function Inspector({ a, project }: { a: Asset; project?: string }) {
                     id: a.id,
                     kind: a.kind,
                   });
-                  setError("已加入环节 4");
+                  setError("已加入精剪");
                 } catch (e) {
                   setError(String(e));
                 }

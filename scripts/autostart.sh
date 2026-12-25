@@ -30,14 +30,38 @@ write_plist() { # $1 = 写到哪里
   plutil -insert StandardErrorPath -string "$LOG" "$1"
 }
 
+old() { # 读上次设置里的环境变量，没有就输出空
+  local v
+  if v="$(plutil -extract "EnvironmentVariables.$1" raw "$PLIST" 2>/dev/null)"; then echo "$v"; fi
+}
+
 case "$1" in
   on)
+    # 没指定端口和数据目录时，沿用上次的设置
+    if [ -f "$PLIST" ]; then
+      PORT="${PORT:-$(old PORT)}"
+      JIANJI_WORKSPACE="${JIANJI_WORKSPACE:-$(old JIANJI_WORKSPACE)}"
+    fi
     [ -f "$REPO/node_modules/tsx/dist/cli.mjs" ] || { echo "请先运行 npm ci"; exit 1; }
     mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
     launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
     write_plist "$PLIST"
-    launchctl bootstrap "$DOMAIN" "$PLIST"
-    echo "已开启：现在就在运行，以后登录后自动启动。日志 $LOG"
+    # 旧的还没完全退出时会失败，等一下再试
+    for i in 1 2 3 4 5; do
+      launchctl bootstrap "$DOMAIN" "$PLIST" 2>/dev/null && break
+      [ "$i" = 5 ] && { echo "没能开启，可以先用 npm run dev 手动启动"; exit 1; }
+      sleep 1
+    done
+    URL="http://127.0.0.1:${PORT:-5173}"
+    for _ in $(seq 20); do
+      sleep 1
+      if launchctl print "$DOMAIN/$LABEL" 2>/dev/null | grep -q 'state = running' && curl -sf -o /dev/null "$URL/api/library"; then
+        echo "已开启，以后登录后自动启动。打开 $URL ，日志 $LOG"
+        exit 0
+      fi
+    done
+    echo "已设置，但 20 秒内没能打开 $URL 。看日志最后几行：$LOG"
+    exit 1
     ;;
   off)
     launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
@@ -45,7 +69,7 @@ case "$1" in
     echo "已关闭开机自启"
     ;;
   restart) launchctl kickstart -k "$DOMAIN/$LABEL" && echo "已重启" ;;
-  status) launchctl print "$DOMAIN/$LABEL" 2>/dev/null | grep -E '^\s*(state|pid) =' || echo "没有开启" ;;
+  status) launchctl print "$DOMAIN/$LABEL" 2>/dev/null | awk '/^\t(state|pid) =/ { print; ok = 1 } END { if (!ok) print "没有开启" }' ;;
   print) write_plist "$2" ;; # 只生成文件看看，不加载
   *) echo "用法：npm run autostart -- on | off | restart | status"; exit 1 ;;
 esac

@@ -151,11 +151,19 @@ function review(slug: string) {
 }
 // 每期的素材文件夹：用户自己的，工作台只读
 const videoRe = /\.(mp4|mov|m4v)$/i;
+const noAccess = (e: unknown) => ["EPERM", "EACCES"].includes((e as NodeJS.ErrnoException)?.code || "");
+const accessHelp = (folder: string) =>
+  Error("Mac 不允许工作台读取这个文件夹：" + folder + "。请到「系统设置 → 隐私与安全性 → 文件与文件夹」允许 node 访问，再重启工作台");
 function realFolder(folder: string) {
-  if (!path.isAbsolute(folder)) throw Error("文件夹路径不对");
-  const st = fs.statSync(folder, { throwIfNoEntry: false });
-  if (!st?.isDirectory()) throw Error("找不到这个文件夹");
-  return fs.realpathSync(folder);
+  if (!path.isAbsolute(folder)) throw Error("文件夹路径不对：" + folder);
+  try {
+    const st = fs.statSync(folder, { throwIfNoEntry: false });
+    if (!st) throw Error("找不到这个文件夹：" + folder);
+    if (!st.isDirectory()) throw Error("这不是文件夹：" + folder);
+    return fs.realpathSync(folder);
+  } catch (e) {
+    throw noAccess(e) ? accessHelp(folder) : e;
+  }
 }
 // 文件夹里的文件（只读），防止 ../ 跳出文件夹
 export function folderFile(folder: string, rel: string) {
@@ -164,22 +172,53 @@ export function folderFile(folder: string, rel: string) {
   if (!target.startsWith(root + path.sep)) throw Error("路径超出项目文件夹");
   return target;
 }
-function scanFolder(folder: string): FolderScan {
+// 找最外层和下一层子文件夹里的视频、字幕（返回相对路径，最外层的排前面）
+export function scanFolder(folder: string): FolderScan {
   const root = realFolder(folder);
-  const entries = fs.readdirSync(root, { withFileTypes: true }).filter((e) => !e.name.startsWith("."));
-  const videos = entries.filter((e) => e.isFile() && videoRe.test(e.name)).map((e) => e.name);
-  const srts = entries.filter((e) => e.isFile() && /\.srt$/i.test(e.name)).map((e) => e.name);
-  const dirs = entries.filter((e) => e.isDirectory()).map((e) => e.name).sort();
+  const list = (dir: string) =>
+    fs
+      .readdirSync(path.join(root, dir), { withFileTypes: true })
+      .filter((e) => !e.name.startsWith("."))
+      .sort((a, b) => a.name.localeCompare(b.name, "zh-CN", { numeric: true }));
+  let entries: fs.Dirent[];
+  try {
+    entries = list("");
+  } catch (e) {
+    throw noAccess(e) ? accessHelp(folder) : e;
+  }
+  const dirs = entries.filter((e) => e.isDirectory()).map((e) => e.name);
+  const files = entries.filter((e) => e.isFile()).map((e) => e.name);
+  for (const d of dirs)
+    try {
+      files.push(...list(d).filter((e) => e.isFile()).map((e) => d + "/" + e.name));
+    } catch {
+      // 读不了的子文件夹跳过
+    }
+  const videos = files.filter((f) => videoRe.test(f));
+  const srts = files.filter((f) => /\.srt$/i.test(f));
   const scripts = [
     ...dirs.filter((d) => /脚本|script/i.test(d)),
-    ...entries.filter((e) => e.isFile() && /\.(md|txt|docx)$/i.test(e.name)).map((e) => e.name),
+    ...files.filter((f) => !f.includes("/") && /\.(md|txt|docx)$/i.test(f)),
   ];
-  // 原片：名字带「口播 / 原片」的优先，否则取最大的视频
-  const size = (n: string) => fs.statSync(path.join(root, n)).size;
+  // 原片：名字带「口播 / 原片」的（先看文件名，再看子文件夹名）。有好几个时选开场那段，分不出就让用户选。
+  // 都没有时取最外层最大的视频；只有子文件夹里有视频时不猜
+  const size = (f: string) => fs.statSync(path.join(root, f)).size;
+  const spoken = /口播|原片/;
+  const byName = videos.filter((f) => spoken.test(path.basename(f)));
+  const named = byName.length ? byName : videos.filter((f) => spoken.test(f));
   const original =
-    videos.find((v) => /口播|原片/.test(v)) || [...videos].sort((a, b) => size(b) - size(a))[0];
-  const stem = original ? path.parse(original).name : "";
-  const firstSrt = srts.find((s) => path.parse(s).name === stem) || srts[0];
+    named.length > 1
+      ? named.find((f) => /开场|开头|完整/.test(path.basename(f)))
+      : named[0] || videos.filter((f) => !f.includes("/")).sort((a, b) => size(b) - size(a))[0];
+  // 第一版 SRT：优先同一文件夹里、和原片名字开头最像的
+  const like = (f: string) => {
+    if (!original) return 0;
+    const [a, b] = [path.parse(f).name, path.parse(original).name];
+    let n = 0;
+    while (n < a.length && a[n] === b[n]) n++;
+    return n * 2 + (path.dirname(f) === path.dirname(original) ? 1 : 0);
+  };
+  const firstSrt = [...srts].sort((a, b) => like(b) - like(a))[0];
   return { folder: root, videos, srts, scripts, dirs, original, firstSrt, script: scripts[0] };
 }
 export function workflow(getTasks: () => ReturnType<typeof catalog>["tasks"]) {
@@ -193,7 +232,7 @@ export function workflow(getTasks: () => ReturnType<typeof catalog>["tasks"]) {
     1: "粗剪" + by("roughcut") + "：按项目素材文件夹里的原片和第一版 SRT 列出删减清单（只列不剪），等用户勾选确认。",
     2: "精剪" + by("finecut") + "：粗剪已确认、口播已定稿。开工前先在对话里跟用户对一遍思路（风格、节奏、开场、每段素材、全屏动效、人像和背景），用户同意后再做环节 2（分镜），接着做环节 3（预览样片），然后停下等用户确认样片。",
     4: "样片已确认" + by("finecut") + "。从环节 4 开始连续做完环节 4（字幕·画面·动效）、5（声音），渲染 720p 整片预览到 06-qa/preview-720p.mp4，然后建一个环节 6 质检任务" + by("qa") + "并停下。",
-    7: "质检通过" + by("deliver") + "。交付 07-deliver/ 只要三样：高清 final.mp4、横封面.jpg（1440×1080）、竖封面.jpg（1080×1440）；guides/我的要求.md 里另有规定的按那份来。",
+    7: "质检通过" + by("deliver") + "。交付 07-deliver/ 默认三样：高清 final.mp4、横封面.jpg（1440×1080）、竖封面.jpg（1080×1440）；guides/我的要求.md 里另有规定的按那份来。",
   });
   function queueStage(changes: Map<string, string>, slug: string, n: number) {
     const busy = getTasks().some(
@@ -216,7 +255,7 @@ export function workflow(getTasks: () => ReturnType<typeof catalog>["tasks"]) {
         type: "run_stage",
         status: "pending",
         target: { projectSlug: slug, stage: n },
-        note: autoNotes()[n] || "执行环节 " + n + "。",
+        note: autoNotes()[n] || "继续做第 " + n + " 步。",
         createdAt: stamp,
       }),
     );
@@ -433,7 +472,7 @@ export function workflow(getTasks: () => ReturnType<typeof catalog>["tasks"]) {
     try {
       const { stdout } = await run("osascript", [
         "-e",
-        'POSIX path of (choose folder with prompt "选择这一期的素材文件夹")',
+        'POSIX path of (choose folder with prompt "单击选中这一期的文件夹就行，不用点进去（里面的文件是灰色的，属于正常）")',
       ]);
       const folder = stdout.trim().replace(/\/$/, "");
       res.json(scanFolder(folder));
