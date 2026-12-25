@@ -1352,3 +1352,26 @@ button.dangerText {
   color: var(--green);
   font-weight: 600;
 }
+
+/* 右上角的版本号 / 有新版本 */
+.topRight .versionButton {
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.topRight .versionButton.fresh {
+  border: 1px solid var(--blue);
+  border-radius: 9px;
+  color: var(--blue);
+}
+.updateDialog ul {
+  max-height: 40vh;
+  overflow: auto;
+}
+.updateDialog .warnText {
+  color: #ffd479;
+}

@@ -88,16 +88,23 @@ python3 -m venv ~/.local/share/jianji-asr
 ## 8. 告诉用户
 
 - 打开地址、程序和数据目录在哪、怎么关闭和重启。
+- 右上角是版本号，有新版时会变成「有新版本」，点开就能更新。
 - 以后剪视频：在数据目录里打开 AI，说「处理任务」。
 - 备份：拷走整个数据目录。
 
 ## 更新
 
+用户自己点就行：网页右上角显示「有新版本」时，点开再点「更新」。新版会先在旁边装好、试跑一遍，通过了才替换；换完打不开会自动退回原来的版本。
+
+下面这些情况要你来帮忙：0.2.0 以前的版本（没有这个按钮），或者网页提示不能自动更新。
+
 ```bash
-cd ~/xutac-studio && git pull && npm ci && npm run autostart -- restart
+cd ~/xutac-studio && git status -s && git pull --ff-only && npm ci && npm run autostart -- restart
 ```
 
-手动启动的用户：停掉再 `npm run dev`。更新会换掉数据目录里的 `AGENTS.md`、`rules/`、`tools/`，不动 `guides/` 和项目。
+- `git status -s` 有输出，说明用户改过程序文件：先问用户要不要留，不要直接丢掉。
+- 手动启动的用户：停掉再 `npm run dev`。
+- 更新会换掉数据目录里的 `AGENTS.md`、`rules/`、`tools/`，不动 `guides/` 和项目。
 
 ## 卸载
 
