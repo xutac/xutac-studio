@@ -1,0 +1,769 @@
+/* 中控 / 复盘 / 风格库标签。样式都限定在 .dash / .reviewPage / .libTabs 里，避免影响别的页面 */
+:root {
+  --red: #ff6b6b;
+  --yellow: #f5c451;
+}
+
+/* ---------- 风格库的一排标签 ---------- */
+.libTabs {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+  margin: 14px 0 18px;
+}
+.libTabs button {
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  margin-bottom: -1px;
+  padding: 10px 14px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.libTabs button:hover:enabled {
+  background: none;
+  color: var(--text);
+}
+.libTabs button.on {
+  color: var(--text);
+  font-weight: 650;
+  border-bottom-color: var(--blue);
+}
+.libTabs small {
+  color: var(--dim);
+  font-family: inherit;
+  font-size: 12px;
+}
+.libTabs .pend {
+  font-style: normal;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: var(--panel2);
+  color: var(--dim);
+}
+.libTabs .pend.on {
+  background: #2a2312;
+  color: var(--yellow);
+}
+.libTabSep {
+  width: 1px;
+  background: var(--border2);
+  margin: 10px 8px;
+}
+.embeddedLib {
+  display: block;
+}
+
+/* ---------- 共用 ---------- */
+.dash,
+.reviewPage {
+  --gap: 16px;
+}
+:is(.dash, .reviewPage) .reviewHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+:is(.dash, .reviewPage) .reviewHead > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+:is(.dash, .reviewPage) .reviewHead .pageTitle {
+  margin: 0;
+}
+:is(.dash, .reviewPage) .headr {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+:is(.dash, .reviewPage) .keepSel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dim);
+  font-size: 12px;
+}
+:is(.dash, .reviewPage) select {
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+:is(.dash, .reviewPage) .rcard {
+  padding: 16px 18px;
+  border-radius: 14px;
+}
+:is(.dash, .reviewPage) .ct {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+:is(.dash, .reviewPage) .ct h2,
+:is(.dash, .reviewPage) .ct h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+:is(.dash, .reviewPage) .ct h3 {
+  font-size: 13px;
+}
+:is(.dash, .reviewPage) .ct > span,
+:is(.dash, .reviewPage) .ct > a {
+  color: var(--dim);
+  font-size: 12px;
+}
+:is(.dash, .reviewPage) .ct > a {
+  color: var(--blue);
+}
+:is(.dash, .reviewPage) .tag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border2);
+  color: var(--muted);
+  white-space: nowrap;
+}
+:is(.dash, .reviewPage) .tag.o {
+  color: var(--orange);
+  border-color: #6b4520;
+}
+:is(.dash, .reviewPage) .tag.few {
+  color: var(--yellow);
+  border-color: #5e4d1f;
+  margin-left: 6px;
+}
+:is(.dash, .reviewPage) .muted {
+  color: var(--dim);
+}
+:is(.dash, .reviewPage) .okText {
+  color: var(--green);
+}
+:is(.dash, .reviewPage) .warnText {
+  color: var(--yellow);
+}
+:is(.dash, .reviewPage) .red {
+  color: var(--red);
+}
+:is(.dash, .reviewPage) .blue {
+  color: var(--blue);
+}
+:is(.dash, .reviewPage) .green {
+  color: var(--green);
+}
+:is(.dash, .reviewPage) .hint {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--dim);
+}
+:is(.dash, .reviewPage) .hint a {
+  color: var(--blue);
+}
+:is(.dash, .reviewPage) .legend {
+  display: flex;
+  gap: 16px;
+  color: var(--dim);
+  font-size: 12px;
+}
+:is(.dash, .reviewPage) .legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+:is(.dash, .reviewPage) .legend .lp,
+:is(.dash, .reviewPage) .legend .lb {
+  background: var(--blue);
+}
+:is(.dash, .reviewPage) .legend .lr {
+  background: var(--red);
+}
+:is(.dash, .reviewPage) .legend .lt {
+  box-shadow: inset 0 0 0 1.5px var(--text);
+}
+:is(.dash, .reviewPage) .legend .lm {
+  border: 1px dashed var(--dim);
+}
+:is(.dash, .reviewPage) .spark {
+  width: 100%;
+  height: 70px;
+  display: block;
+  background: var(--panel2);
+  border-radius: 10px;
+}
+:is(.dash, .reviewPage) .sparkEmpty {
+  height: 60px;
+  border-radius: 10px;
+  background: var(--panel2);
+  color: var(--dim);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 16px;
+}
+:is(.dash, .reviewPage) dl.rows {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  row-gap: 11px;
+  margin: 0 0 18px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+:is(.dash, .reviewPage) dl.rows dt {
+  color: var(--dim);
+}
+:is(.dash, .reviewPage) dl.rows dd {
+  margin: 0;
+  font-family: inherit;
+}
+:is(.dash, .reviewPage) dl.rows dd a {
+  color: var(--blue);
+}
+
+/* ---------- 中控 ---------- */
+.dashGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 470px);
+  gap: var(--gap);
+}
+.dashCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.dash .curName {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 2px 0 10px;
+}
+.dash .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.dash .steps {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.dash .st {
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 13px 6px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.dash .st.done {
+  color: var(--green);
+  border-color: #25513b;
+  background: #13201a;
+}
+.dash .st.doing {
+  color: var(--text);
+  border-color: var(--blue);
+  background: #14223a;
+  box-shadow: 0 0 0 3px #5ea0ff22;
+}
+.dash .st.review {
+  color: var(--yellow);
+  border-color: #6b5a22;
+  background: #211d10;
+}
+.dash .groups {
+  display: grid;
+  grid-template-columns: 1fr 5fr 1fr;
+  gap: 8px;
+  color: var(--dim);
+  font-size: 11px;
+  text-align: center;
+  margin-bottom: 18px;
+}
+.dash .groups span {
+  border-top: 1px solid var(--border2);
+  padding-top: 5px;
+}
+.dash .acts {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.dash .btnLink {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 14px;
+  border-radius: 8px;
+}
+.dash .fans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.dash .fans > div {
+  background: var(--panel2);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dash .fans small,
+.dash .mini small {
+  color: var(--dim);
+  font-size: 12px;
+  font-family: inherit;
+}
+.dash .fans b {
+  font-size: 24px;
+}
+.dash .fans b em {
+  font-style: normal;
+  font-size: 13px;
+  margin-left: 8px;
+  font-weight: 500;
+}
+.dash .fans em.up {
+  color: var(--green);
+}
+.dash .fans em.down {
+  color: var(--red);
+}
+.dash .fans span {
+  color: var(--dim);
+  font-size: 12px;
+}
+.dash .big {
+  font-size: 34px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.dash .big small {
+  font-size: 15px;
+  color: var(--dim);
+  font-weight: 400;
+  margin-left: 6px;
+  font-family: inherit;
+}
+.dash .prog {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--panel2);
+  margin: 10px 0 6px;
+  overflow: hidden;
+}
+.dash .prog b {
+  display: block;
+  height: 100%;
+  background: var(--orange);
+  border-radius: 4px;
+}
+.dash .cal {
+  display: grid;
+  grid-template-columns: repeat(15, 1fr);
+  gap: 5px;
+  margin: 14px 0 8px;
+}
+.dash .cal i {
+  height: 20px;
+  border-radius: 5px;
+  background: var(--panel2);
+}
+.dash .cal i.p {
+  background: var(--blue);
+}
+.dash .cal i.t {
+  box-shadow: inset 0 0 0 1.5px var(--text);
+}
+.dash .mini {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+.dash .mini > div {
+  background: var(--panel2);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dash .mini b {
+  font-size: 18px;
+}
+.dash .mini b.next {
+  color: var(--orange);
+}
+.dash .mini b.late {
+  color: var(--red);
+}
+.dash .pub {
+  display: grid;
+  grid-template-columns: 1fr 64px 70px 70px;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.dash .pub:last-child {
+  border-bottom: 0;
+}
+.dash .pub > span:not(.tt) {
+  text-align: right;
+}
+.dash .pub.h {
+  color: var(--dim);
+  font-size: 12px;
+  padding: 0 0 6px;
+}
+.dash .pub .tt {
+  font-weight: 600;
+  min-width: 0;
+}
+.dash .pub .tt small {
+  display: block;
+  color: var(--dim);
+  font-weight: 400;
+  font-size: 12px;
+  margin-top: 3px;
+  font-family: inherit;
+}
+.dash .src {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  padding: 7px 0;
+}
+.dash .src > span:last-child {
+  color: var(--dim);
+}
+.dash .src .dot {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: 1px;
+}
+.dash .src .dot.warn {
+  background: var(--yellow);
+}
+.dash .src .dot.bad {
+  background: var(--red);
+}
+
+/* ---------- 复盘 ---------- */
+.reviewPage .seg {
+  display: flex;
+  gap: 4px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+}
+.reviewPage .seg button {
+  border: 0;
+  background: none;
+  padding: 6px 14px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+.reviewPage .seg button.on {
+  background: var(--panel2);
+  color: var(--text);
+  font-weight: 650;
+}
+.reviewPage .kpis {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: var(--gap);
+}
+.reviewPage .kpi {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.reviewPage .kpi small {
+  color: var(--dim);
+  font-size: 12px;
+  font-family: inherit;
+}
+.reviewPage .kpi b {
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+}
+.reviewPage .kpi span {
+  color: var(--dim);
+  font-size: 12px;
+}
+.reviewGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
+  gap: var(--gap);
+  align-items: start;
+}
+.reviewPage .rtable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.reviewPage .rtable th {
+  color: var(--dim);
+  font-weight: 400;
+  font-size: 12px;
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.reviewPage .rtable td {
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.reviewPage .rtable tbody tr {
+  cursor: pointer;
+}
+.reviewPage .rtable tbody tr:hover td {
+  background: #16191d;
+}
+.reviewPage .rtable tr.sel td {
+  background: #181c22;
+}
+.reviewPage .rtable tr.sel td:first-child {
+  box-shadow: inset 3px 0 0 var(--blue);
+}
+.reviewPage .rtable tr.todoRow {
+  cursor: default;
+}
+.reviewPage .rtable tr.todoRow .ep {
+  color: var(--muted);
+}
+.reviewPage .r {
+  text-align: right;
+}
+.reviewPage .ep {
+  font-weight: 600;
+  white-space: normal !important;
+  max-width: 260px;
+}
+.reviewPage .ep small {
+  display: block;
+  color: var(--dim);
+  font-weight: 400;
+  font-size: 12px;
+  margin-top: 3px;
+  font-family: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.reviewPage .linkSel {
+  margin-top: 6px;
+  font-size: 12px;
+  padding: 3px 6px;
+  color: var(--blue);
+}
+.reviewPage .bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.reviewPage .bar i {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--panel2);
+  width: 64px;
+  position: relative;
+  overflow: hidden;
+}
+.reviewPage .bar i b {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+}
+.reviewPage .bar b.red {
+  background: var(--red);
+}
+.reviewPage .bar b.blue {
+  background: var(--blue);
+}
+.reviewPage .compare {
+  margin-top: var(--gap);
+}
+.reviewPage .cmp {
+  width: 100%;
+  height: auto;
+}
+.reviewPage .cmp .ax {
+  fill: var(--dim);
+  font-size: 12px;
+}
+.reviewPage .cmp .val {
+  fill: var(--text);
+  font-size: 12px;
+  text-anchor: middle;
+}
+.reviewPage .cmp .lab {
+  fill: var(--muted);
+  font-size: 12px;
+  text-anchor: middle;
+}
+.reviewPage .detT {
+  font-size: 16px;
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+.reviewPage .detM {
+  color: var(--dim);
+  font-size: 12px;
+  margin-bottom: 14px;
+}
+.reviewPage .fun {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.reviewPage .fr {
+  display: grid;
+  grid-template-columns: 76px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.reviewPage .fr > span:first-child {
+  color: var(--muted);
+}
+.reviewPage .fr .tr {
+  height: 22px;
+  background: var(--panel2);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.reviewPage .fr .tr b {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #3c78d8, var(--blue));
+}
+.reviewPage .fr .vv {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.reviewPage .used {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  margin-top: 14px;
+}
+.reviewPage .small {
+  font-size: 12px;
+}
+.reviewPage .note {
+  margin-top: 14px;
+  background: #1d1a12;
+  border: 1px solid #3d3418;
+  color: #d9c27a;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+@media (max-width: 1280px) {
+  .reviewPage .kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .reviewGrid,
+  .dashGrid {
+    grid-template-columns: 1fr;
+  }
+  .reviewPage .rcard:has(.rtable) {
+    overflow-x: auto;
+  }
+}
+:is(.dash, .reviewPage) :is(small, dd, code) {
+  font-family: inherit;
+}
+
+/* 全部项目：绿色进度条只占界面一半左右（右栏的 2/3），说明文字仍用整个右栏 */
+.overview .overviewRow .progress {
+  width: 66.7%;
+}
+.overview .overviewLabels {
+  grid-template-columns: 25% minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.8fr);
+}
+
+/* 复盘表标题旁的改名按钮 */
+.reviewPage .rename {
+  border: 0;
+  background: none;
+  padding: 0 4px;
+  margin-left: 4px;
+  color: var(--dim);
+  font-size: 12px;
+  cursor: pointer;
+  opacity: 0;
+}
+.reviewPage tr:hover .rename,
+.reviewPage .rename:focus-visible {
+  opacity: 1;
+}
+.reviewPage .rename:hover:enabled {
+  background: none;
+  color: var(--blue);
+}
+
+/* 原地改名的输入框：和标题同字号，深色底 */
+.reviewPage .renameInput {
+  width: 100%;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--panel2);
+  border: 1px solid var(--blue);
+  border-radius: 6px;
+  padding: 3px 6px;
+  outline: none;
+}
+
+/* 第一次使用的提醒 */
+.setupHint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  border-color: var(--blue);
+}
+.setupHint h2,
+.setupHint p {
+  margin: 0 0 4px;
+}
+.setupHint .actions {
+  flex-shrink: 0;
+}

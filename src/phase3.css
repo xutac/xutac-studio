@@ -1,0 +1,224 @@
+.dispatch > div {
+  display: flex;
+}
+.dispatch button {
+  border-radius: 8px 0 0 8px;
+}
+.dispatch select,
+.refForm select {
+  background: var(--text);
+  color: var(--bg);
+  border: 0;
+  border-left: 1px solid var(--border2);
+  border-radius: 0 8px 8px 0;
+  padding: 0 6px;
+}
+.dispatch > small {
+  display: block;
+  max-width: 300px;
+  overflow-wrap: anywhere;
+}
+.queueButton {
+  width: 100%;
+  padding: 0;
+  border: none;
+  text-align: left;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.queueButton small {
+  display: block;
+  margin-top: 8px;
+}
+.queueDialog {
+  width: min(550px, 96vw);
+}
+.queueDialog article {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+.queueDialog article button {
+  display: block;
+  margin-top: 8px;
+}
+.collect,
+.refForm,
+.ticks {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.collect {
+  background: var(--panel);
+  padding: 14px;
+  border: 1px dashed #3a3f46;
+  border-radius: 10px;
+}
+.collect span {
+  color: var(--purple);
+}
+.collect input,
+.refForm input,
+.refLayout input {
+  min-width: 0;
+  color: var(--text);
+  background: var(--bg);
+  padding: 8px;
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+}
+.collect input {
+  flex: 1;
+  background: transparent;
+  border: 0;
+}
+.collect button {
+  background: var(--purple);
+  color: var(--bg);
+  font-weight: 650;
+}
+.refForm {
+  margin: 8px 0;
+  flex-wrap: wrap;
+}
+.refLayout {
+  display: grid;
+  grid-template-columns: minmax(165px, 0.3fr) 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+.refLayout .entry span {
+  float: right;
+  margin: 0;
+}
+.refLayout .entry small {
+  display: block;
+}
+.refLayout .entry h2 {
+  font-size: 14px;
+}
+.refLayout h1 {
+  font-size: 21px;
+}
+.refLayout .filters {
+  margin: 8px 0 16px;
+}
+.ratioBar {
+  position: relative;
+  overflow: hidden;
+  height: 34px;
+  border-radius: 7px;
+  background: var(--panel2);
+}
+.ratioBar i {
+  position: absolute;
+  height: 100%;
+  border-right: 1px solid var(--panel);
+}
+.ticks {
+  justify-content: space-between;
+  margin: 8px 0 14px;
+}
+.ticks code,
+.moveGrid code,
+.beats code {
+  font-size: 11px;
+  color: var(--dim);
+}
+.beats,
+.moveGrid {
+  display: grid;
+  gap: 10px;
+}
+.beats {
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+}
+.beats > div {
+  background: var(--panel2);
+  padding: 10px;
+  border-radius: 7px;
+}
+.beats h3,
+.beats p {
+  margin: 6px 0;
+}
+.moveGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.moveGrid h2 {
+  margin-top: 10px;
+}
+.moveKind {
+  border-radius: 4px;
+  background: var(--text);
+  color: var(--bg);
+  padding: 3px 7px;
+  font-size: 11px;
+}
+.kB-roll {
+  background: var(--orange);
+}
+.k动效 {
+  background: var(--purple);
+}
+.k节奏 {
+  background: var(--blue);
+}
+.moveGrid .actions {
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.moveGrid button {
+  font-size: 12px;
+  padding: 6px 9px;
+}
+.overviewTable + .empty {
+  margin-bottom: 16px;
+}
+@media (max-width: 1000px) {
+  .moveGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .collect small {
+    display: none;
+  }
+  .refLayout .row {
+    flex-wrap: wrap;
+  }
+}
+.legend {
+  display: flex;
+  gap: 14px;
+  margin-top: 18px;
+}
+.legend small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.legend i {
+  width: 11px;
+  height: 6px;
+  border-radius: 4px;
+}
+.overviewLabels small {
+  font-family: inherit;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.queueButton small {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+footer > code {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.refLayout .entry small span {
+  background: var(--selected);
+  border-radius: 12px;
+  padding: 2px 5px;
+}
