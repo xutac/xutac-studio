@@ -44,12 +44,10 @@
 - 每日文件保留 30 / 60 / 90 天，过期的先并进 `stats/summary.json`，再进 Mac 废纸篓。
 - 加平台：改 `server/stats.ts` 的 `platforms`、`src/Review.tsx` 的平台名和链接、`tools/check_stats.mjs`、采集提示词。
 
-## 检查更新
-- `server/main.ts` 是启动入口，只负责看着 `server/app.ts` 运行；收到「换成新版」时停掉它、替换、重启，打不开就退回。替换和退回在 `server/swap.ts`。
-- `server/update.ts`：每 12 小时 `git fetch` 一次，`origin/main` 的 `package.json` 版本号更大才算有新版，更新内容取自 `CHANGELOG.md`。只推代码不改版本号，用户不会收到提醒。
-- 安装：`.update/next/` 里解出新版 → `npm ci` → 用空的临时数据目录和空闲端口试跑 → `git merge --ff-only` 并换掉 `node_modules` → 重启后 90 秒内要能打开。换到一半断电，下次启动时先退回。
-- 用户改过程序文件、有自己的提交、不在 main 分支、不是用 git 下载的，都不自动更新，只说明原因。
-- **发布新版时**：`package.json`（和 lock）改版本号，`CHANGELOG.md` 加一段。更新时跑的是旧版的 `main.ts`，所以 `server/app.ts` 这个文件名、`PORT` / `JIANJI_WORKSPACE` 环境变量和 `GET /api/library` 不能改。
+## 版本和更新
+- 程序不会自己检查更新，用户看到作者通知后让 AI 按 `INSTALL.md` 的「更新」一节做。
+- 发布新版时：`package.json`（和 lock）改版本号，`CHANGELOG.md` 加一段。
+- `server/app.ts` 要保留这个文件名：0.2.0、0.2.1 有一键更新，用它启动新版。
 
 ## 安全
 - 只监听 127.0.0.1；检查 Host 和 Origin；写操作必须带 `X-Workbench` 请求头。

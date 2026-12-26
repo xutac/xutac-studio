@@ -88,23 +88,33 @@ python3 -m venv ~/.local/share/jianji-asr
 ## 8. 告诉用户
 
 - 打开地址、程序和数据目录在哪、怎么关闭和重启。
-- 右上角是版本号，有新版时会变成「有新版本」，点开就能更新。
+- 程序不会自动更新。想更新时，把 README「更新」一节里的那段话发给 AI。
 - 以后剪视频：在数据目录里打开 AI，说「处理任务」。
 - 备份：拷走整个数据目录。
 
 ## 更新
 
-用户自己点就行：网页右上角显示「有新版本」时，点开再点「更新」。新版会先在旁边装好、试跑一遍，通过了才替换；换完打不开会自动退回原来的版本。
+在原来的程序文件夹里更新，**不要删掉重新下载**：`workbench.config.json` 记着数据目录的位置，删了会找不到用户的项目。下面以 `~/xutac-studio` 为例。
 
-下面这些情况要你来帮忙：0.2.0 以前的版本（没有这个按钮），或者网页提示不能自动更新。
+1. 看用户有没有改过程序：
 
-```bash
-cd ~/xutac-studio && git status -s && git pull --ff-only && npm ci && npm run autostart -- restart
-```
+   ```bash
+   cd ~/xutac-studio && git fetch origin && git status -s && git log --oneline origin/main..HEAD
+   ```
 
-- `git status -s` 有输出，说明用户改过程序文件：先问用户要不要留，不要直接丢掉。
-- 手动启动的用户：停掉再 `npm run dev`。
-- 更新会换掉数据目录里的 `AGENTS.md`、`rules/`、`tools/`，不动 `guides/` 和项目。
+2. 把 `git show origin/main:CHANGELOG.md` 里比现在新的几段念给用户，确认要更新。
+3. **第 1 步没有任何输出**（没改过）：
+
+   ```bash
+   git merge --ff-only origin/main && npm ci && npm run autostart -- restart
+   ```
+
+   **有输出**（改过）：告诉用户改了哪些文件，问要不要保留。要保留就先 `git add -A && git commit -m "我的修改"`，再 `git merge origin/main`；有冲突的地方逐条讲清两边的区别，让用户选，不要替他决定。合并完跑 `npm ci && npm run typecheck && npm test`，通过了再重启。
+4. 打开网页看一眼，项目都在就好了。手动启动的用户：停掉再 `npm run dev`。
+
+说明：
+- 数据目录里的 `AGENTS.md`、`rules/`、`tools/` 每次启动都会换成程序自带的版本，`guides/` 和项目不动。用户直接改过 `rules/` 的，先把他改的内容整理进 `guides/我的要求.md`，再更新。
+- 程序文件夹里没有 `.git`（下载的是 ZIP）：把新版下载到另一个文件夹，把旧文件夹里的 `workbench.config.json`（有的话）复制过去，在新文件夹里 `npm ci`，再 `npm run autostart -- on`。确认没问题后，问过用户再删旧的。
 
 ## 卸载
 

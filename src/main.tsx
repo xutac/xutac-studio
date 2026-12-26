@@ -24,7 +24,6 @@ import { Scripts } from "./Scripts";
 import { Projects, ProjectPage } from "./Projects";
 import { NewProject, api, enc } from "./workflow-ui";
 import { Deliveries, Trash, TrashLink } from "./Extras";
-import { UpdateButton } from "./Update";
 import { Dashboard, Review } from "./Review";
 
 const libraries = { "a-roll": "A-roll 库", "b-roll": "B-roll 库" };
@@ -134,7 +133,6 @@ function TopBar({ data, onNew }: { data: Snapshot; onNew: () => void }) {
         ))}
       </nav>
       <div className="topRight">
-        <UpdateButton />
         <TrashLink data={data} />
         <button className="primary" onClick={onNew}>
           ＋ 新建项目

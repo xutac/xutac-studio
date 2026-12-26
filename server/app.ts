@@ -18,8 +18,7 @@ import { workflow } from "./workflow";
 import { collaborationRoutes } from "./collaboration";
 import { extrasRoutes, trashInfo } from "./extras";
 import { statsRoutes, loadStats } from "./stats";
-import { updater } from "./update";
-// 由 main.ts 启动；main.ts 没了就跟着退出，不留下占着端口的进程
+// 0.2.0、0.2.1 的启动入口把这个文件当子进程跑，入口没了就跟着退出
 process.on("disconnect", () => process.exit(0));
 initialize();
 const app = express();
@@ -260,14 +259,6 @@ app.use(
     notify();
   }),
 );
-app.use(
-  "/api",
-  updater(repo, {
-    busy: () =>
-      jobs.some((j) => j.status === "queued" || j.status === "working") ? "正在导入素材，等导入完再更新" : "",
-    apply: process.send && ((swap) => process.send!({ type: "apply", swap })),
-  }).routes(),
-);
 app.use("/api", (_req, res) => res.sendStatus(404));
 const errors: ErrorRequestHandler = (err, req, res, next) => {
   // 写进日志方便查原因（只记地址和报错，不记提交的内容）
@@ -295,7 +286,6 @@ const vite = await createServer({
     middlewareMode: true,
     hmr: { server },
     fs: { strict: true, allow: [repo] },
-    watch: { ignored: ["**/.update/**"] },
   },
   optimizeDeps: { entries: ["index.html"], include: ["react/jsx-dev-runtime"] },
 });

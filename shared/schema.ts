@@ -544,14 +544,3 @@ export interface StatsDoc {
 export interface Snapshot {
   stats: StatsDoc;
 }
-// 检查更新（server/update.ts）
-export type UpdateInfo = {
-  version: string;
-  latest?: string; // 有新版时才有
-  notes: { version: string; items: string[] }[];
-  blocked: string; // 不能自动更新的原因
-  checkedAt: number;
-  checkError: string;
-  step: string; // 正在更新时做到哪一步
-  failed: string; // 上次更新失败的原因
-};
